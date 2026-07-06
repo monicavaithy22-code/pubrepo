@@ -1,0 +1,48 @@
+groups:
+  - name: secops_alerts
+    rules:
+
+      - alert: CriticalVulnDetected
+        expr: secops_vuln_count{severity="critical"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical vulnerability on {{ $labels.host }}"
+          description: "{{ $value }} critical vulns on {{ $labels.host }} ({{ $labels.ip }})"
+
+      - alert: HighCPUUsage
+        expr: secops_cpu_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU on {{ $labels.host }}"
+          description: "CPU at {{ $value }}% on {{ $labels.host }}"
+
+      - alert: HighRAMUsage
+        expr: secops_ram_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High RAM on {{ $labels.host }}"
+          description: "RAM at {{ $value }}% on {{ $labels.host }}"
+
+      - alert: RiskyPortsOpen
+        expr: secops_risky_ports > 3
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Many risky ports open on {{ $labels.host }}"
+          description: "{{ $value }} risky ports open on {{ $labels.host }}"
+
+      - alert: HighDiskUsage
+        expr: secops_disk_percent > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk usage on {{ $labels.host }}"
+          description: "Disk at {{ $value }}% on {{ $labels.host }}"

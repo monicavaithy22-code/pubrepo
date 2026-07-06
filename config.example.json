@@ -1,0 +1,8 @@
+{
+  "server_url":      "http://YOUR_SERVER_IP:8000",
+  "pushgateway_url": "http://YOUR_SERVER_IP:9091",
+  "agent_token":     "REPLACE_WITH_TOKEN_FROM_DASHBOARD",
+  "agent_id":        "AUTO_GENERATED_IF_EMPTY",
+  "scan_interval":   1,
+  "log_level":       "INFO"
+}

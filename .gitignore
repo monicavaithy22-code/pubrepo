@@ -1,0 +1,82 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual Environments
+venv/
+env/
+.venv/
+
+# =========================
+# Logs
+# =========================
+*.log
+
+# =========================
+# Environment / Secrets
+# =========================
+.env
+.env.*
+config.json
+
+# =========================
+# Build / Distribution
+# =========================
+dist/
+build/
+
+# =========================
+# Node.js
+# =========================
+node_modules/
+
+# =========================
+# IDE / Editor
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Windows Zone Identifier Files
+# =========================
+*:Zone.Identifier
+
+# =========================
+# OpenVPN Sensitive Data
+# =========================
+openvpn-data/conf/pki/
+
+# =========================
+# Temporary Files
+# =========================
+tmp/
+temp/
+
+# =========================
+# Testing / Coverage
+# =========================
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# =========================
+# Database Files
+# =========================
+*.db
+*.sqlite3
+
+# =========================
+# Old Nested Repo
+# =========================
+secops_Agent/

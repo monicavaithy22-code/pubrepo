@@ -1,0 +1,16 @@
+html {
+  background: #090d1b;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+}
+
+body[data-theme='light'] {
+  color-scheme: light;
+}
+
+#root {
+  min-height: 100vh;
+}

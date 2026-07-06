@@ -1,0 +1,123 @@
+version: "3.8"
+
+services:
+
+  # ── Prometheus ─────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: secops_prometheus
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./config/alert_rules.yml:/etc/prometheus/alert_rules.yml
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    networks:
+      - secops_net
+
+  # ── Pushgateway ────────────────────────────────────────────
+  pushgateway:
+    image: prom/pushgateway:latest
+    container_name: secops_pushgateway
+    restart: always
+    ports:
+      - "9091:9091"
+    networks:
+      - secops_net
+
+  # ── Grafana ────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: secops_grafana
+    restart: always
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=secops123
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./config/grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+    networks:
+      - secops_net
+
+  # ── PostgreSQL ─────────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: secops_postgres
+    restart: always
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_DB:       secops
+      POSTGRES_USER:     secops
+      POSTGRES_PASSWORD: secops123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./config/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - secops_net
+
+  # ── OpenVPN ───────────────────────────────────────────────
+  openvpn:
+    image: kylemanna/openvpn:latest
+    container_name: secops_openvpn
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "1194:1194/udp"
+    volumes:
+      - ./openvpn-data/conf:/etc/openvpn
+    restart: always
+    networks:
+      - secops_net
+
+  # ── FastAPI Backend ────────────────────────────────────────
+  api:
+    build: ./api
+    container_name: secops_api
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://secops:secops123@postgres:5432/secops
+      SECRET_KEY:   change-this-secret-key-in-production
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - prometheus
+    networks:
+      - secops_net
+
+  # ── React Frontend ─────────────────────────────────────────
+  frontend:
+    build: ./frontend
+    container_name: secops_frontend
+    restart: always
+    ports:
+      - "5174:5174"
+    environment:
+      VITE_API_URL: http://localhost:8000
+    depends_on:
+      - api
+    networks:
+      - secops_net
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  postgres_data:
+
+networks:
+  secops_net:
+    driver: bridge
